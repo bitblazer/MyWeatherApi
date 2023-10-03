@@ -14,9 +14,11 @@ var host = new HostBuilder()
     .ConfigureServices(services =>
     {
         services
+            .AddSingleton<ICacheService, CacheService>()
             .AddScoped<IWeatherService, WeatherService>()
             .AddScoped<JWTGenerator>()
-            .AddTransient<JWTValidator>();
+            .AddTransient<JWTValidator>()
+            .AddHttpClient();
     })
     .Build();
 
