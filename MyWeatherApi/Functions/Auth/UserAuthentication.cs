@@ -2,6 +2,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
 using MyWeatherApi.Entities;
+using Newtonsoft.Json;
 using System.Net;
 
 namespace MyWeatherApi.Functions.Auth
@@ -9,21 +10,24 @@ namespace MyWeatherApi.Functions.Auth
     public class UserAuthentication
     {
         private readonly ILogger _logger;
+        private readonly JWTGenerator _jwtGenerator;
 
-        public UserAuthentication(ILoggerFactory loggerFactory)
+        public UserAuthentication(ILoggerFactory loggerFactory, JWTGenerator jwtGenerator)
         {
             _logger = loggerFactory.CreateLogger<UserAuthentication>();
+            _jwtGenerator = jwtGenerator;
         }
 
         [Function(nameof(UserAuthentication))]
-        public async Task<HttpResponseData> RunAsync(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req,
-            [FromBody] UserCredentials userCredentials)
+        public async Task<HttpResponseData> RunAsync([HttpTrigger(AuthorizationLevel.Anonymous, "post")] HttpRequestData request)
         {
             _logger.LogInformation("C# HTTP trigger function processed a request.");
 
+            var body = await new StreamReader(request.Body).ReadToEndAsync();
+            var userCredentials = JsonConvert.DeserializeObject<UserCredentials>(body);
+
             bool authenticated = userCredentials?.User.Equals("Paul", StringComparison.InvariantCultureIgnoreCase) ?? false;
-            var response = req.CreateResponse();
+            var response = request.CreateResponse();
 
             if (!authenticated)
             {
@@ -31,8 +35,7 @@ namespace MyWeatherApi.Functions.Auth
             }
             else
             {
-                var jwtGenerator = new GenerateJWT();
-                var token = jwtGenerator.IssusingJWT(userCredentials!.User);
+                var token = _jwtGenerator.IssusingJWT(userCredentials!.User);
 
                 response.StatusCode = HttpStatusCode.OK;
                 response.Headers.Add("Content-Type", "text/plain; charset=utf-8");

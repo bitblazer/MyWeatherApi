@@ -1,10 +1,4 @@
 {
-  "exclude": [
-    "**/bin",
-    "**/bower_components",
-    "**/jspm_packages",
-    "**/node_modules",
-    "**/obj",
-    "**/platforms"
-  ]
+  "jwtSecret": "{1520A1C5-5B1A-4686-8055-27ABBB6E5E6D}",
+  "weatherapiKey" : "dd9269b2cd5f4fcbbf5194739232809"
 }

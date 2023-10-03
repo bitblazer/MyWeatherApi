@@ -1,5 +1,6 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MyWeatherApi.Entities;
 using MyWeatherApi.Results.Generics;
@@ -12,11 +13,15 @@ namespace MyWeatherApi.Functions.Weather
 {
     public class Current
     {
+        private readonly IConfiguration _configuration;
         private readonly ILogger _logger;
+        private readonly JWTValidator _jwtValidator;
 
-        public Current(ILoggerFactory loggerFactory)
+        public Current(IConfiguration configuration, ILoggerFactory loggerFactory, JWTValidator jwtValidator)
         {
+            _configuration = configuration;
             _logger = loggerFactory.CreateLogger<Current>();
+            _jwtValidator = jwtValidator;
         }
 
         [Function(nameof(Current))]
@@ -25,9 +30,9 @@ namespace MyWeatherApi.Functions.Weather
         {
             _logger.LogInformation("HTTP trigger function processed a request.");
 
-            var auth = new ValidateJWT(requestData);
+            _jwtValidator.ValidateJWT(requestData);
 
-            if (!auth.IsValid)
+            if (!_jwtValidator.IsValid)
             {
                 var unauthorizedResponse = requestData.CreateResponse(HttpStatusCode.Unauthorized);
 
@@ -45,7 +50,7 @@ namespace MyWeatherApi.Functions.Weather
             {
                 var restClient = new RestClient("http://api.weatherapi.com/v1/current.json");
                 var restRequest = new RestRequest()
-                    .AddParameter("key", "dd9269b2cd5f4fcbbf5194739232809")
+                    .AddParameter("key", _configuration["weatherapiKey"])
                     .AddParameter("q", parameter);
 
                 try

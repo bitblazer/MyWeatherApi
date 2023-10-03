@@ -1,16 +1,24 @@
 ﻿using JWT.Algorithms;
 using JWT.Builder;
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace MyWeatherApi
 {
-    public class ValidateJWT
+    public class JWTValidator
     {
-        public bool IsValid { get; } = false;
-        public string? Username { get; } = string.Empty;
-        public string? Role { get; } = string.Empty;
+        private readonly IConfiguration _configuration;
 
-        public ValidateJWT(HttpRequestData requestData)
+        public bool IsValid { get; private set; } = false;
+        public string? Username { get; private set; } = string.Empty;
+        public string? Role { get; private set; } = string.Empty;
+
+        public JWTValidator(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        public void ValidateJWT(HttpRequestData requestData)
         {
             if (!requestData.Headers.Contains("Authorization"))
             {
@@ -35,7 +43,7 @@ namespace MyWeatherApi
 
                 claims = new JwtBuilder()
                     .WithAlgorithm(new HMACSHA256Algorithm())
-                    .WithSecret("{1520A1C5-5B1A-4686-8055-27ABBB6E5E6D}")
+                    .WithSecret(_configuration["jwtSecret"])
                     .MustVerifySignature()
                     .Decode<IDictionary<string, object>>(authorizationHeader);
             }
