@@ -46,7 +46,6 @@ namespace MyWeatherApi.Services
                 var httpClient = _httpClientFactory.CreateClient();
                 var apiUrl = _configuration["weatherapiUrl"];
                 var apiKey = _configuration["weatherapiKey"];
-
                 var restResponse = await httpClient.GetAsync($"{apiUrl}?key={apiKey}&q={city}");
 
                 if (restResponse.IsSuccessStatusCode)

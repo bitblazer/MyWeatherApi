@@ -16,6 +16,7 @@ var host = new HostBuilder()
         services
             .AddSingleton<ICacheService, CacheService>()
             .AddScoped<IWeatherService, WeatherService>()
+            .AddScoped<IAuthService, AuthService>()
             .AddScoped<JWTGenerator>()
             .AddTransient<JWTValidator>()
             .AddHttpClient();
