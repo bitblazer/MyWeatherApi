@@ -1,4 +1,4 @@
-﻿namespace MyWeatherApi
+﻿namespace MyWeatherApi.Results.Generics
 {
     public class RequestResult<TData> where TData : class
     {

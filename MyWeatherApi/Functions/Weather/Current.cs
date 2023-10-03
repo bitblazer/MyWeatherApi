@@ -2,29 +2,40 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
 using MyWeatherApi.Entities;
+using MyWeatherApi.Results.Generics;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using RestSharp;
 using System.Net;
 
-namespace MyWeatherApi
+namespace MyWeatherApi.Functions.Weather
 {
-    public class MyWeatherApi
+    public class Current
     {
         private readonly ILogger _logger;
 
-        public MyWeatherApi(ILoggerFactory loggerFactory)
+        public Current(ILoggerFactory loggerFactory)
         {
-            _logger = loggerFactory.CreateLogger<MyWeatherApi>();
+            _logger = loggerFactory.CreateLogger<Current>();
         }
 
-        [Function("MyWeatherApi")]
-        public async Task<HttpResponseData> Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData request)
+        [Function(nameof(Current))]
+        public async Task<HttpResponseData> Run(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get")] HttpRequestData requestData)
         {
             _logger.LogInformation("HTTP trigger function processed a request.");
 
+            var auth = new ValidateJWT(requestData);
+
+            if (!auth.IsValid)
+            {
+                var unauthorizedResponse = requestData.CreateResponse(HttpStatusCode.Unauthorized);
+
+                return unauthorizedResponse;
+            }
+
             var result = RequestResult<WeatherData>.Create(false);
-            var parameter = request.Query["city"];
+            var parameter = requestData.Query["city"];
 
             if (string.IsNullOrWhiteSpace(parameter))
             {
@@ -61,9 +72,9 @@ namespace MyWeatherApi
                 }
             }
 
-            var response = request.CreateResponse(HttpStatusCode.OK);
+            var response = requestData.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json; charset=utf-8");
-            
+
             var serialized = JsonConvert.SerializeObject(result);
 
             await response.WriteStringAsync(serialized);
