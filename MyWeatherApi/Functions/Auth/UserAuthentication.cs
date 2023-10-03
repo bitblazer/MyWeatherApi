@@ -19,15 +19,15 @@ namespace MyWeatherApi.Functions.Auth
         }
 
         [Function(nameof(UserAuthentication))]
-        public async Task<HttpResponseData> RunAsync([HttpTrigger(AuthorizationLevel.Anonymous, "post")] HttpRequestData request)
+        public async Task<HttpResponseData> RunAsync([HttpTrigger(AuthorizationLevel.Anonymous, "post")] HttpRequestData requestData)
         {
             _logger.LogInformation("C# HTTP trigger function processed a request.");
 
-            var body = await new StreamReader(request.Body).ReadToEndAsync();
+            var body = await new StreamReader(requestData.Body).ReadToEndAsync();
             var userCredentials = JsonConvert.DeserializeObject<UserCredentials>(body);
 
             bool authenticated = userCredentials?.User.Equals("Paul", StringComparison.InvariantCultureIgnoreCase) ?? false;
-            var response = request.CreateResponse();
+            var response = requestData.CreateResponse();
 
             if (!authenticated)
             {

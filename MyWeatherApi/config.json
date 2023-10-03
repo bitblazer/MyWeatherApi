@@ -1,4 +1,5 @@
 {
   "jwtSecret": "{1520A1C5-5B1A-4686-8055-27ABBB6E5E6D}",
-  "weatherapiKey" : "dd9269b2cd5f4fcbbf5194739232809"
+  "weatherapiKey": "dd9269b2cd5f4fcbbf5194739232809",
+  "weatherapiUrl": "http://api.weatherapi.com/v1/current.json"
 }
