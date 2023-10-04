@@ -57,9 +57,12 @@ namespace MyWeatherApi.Services
                     };
                     var weatherData = JsonConvert.DeserializeObject<WeatherData>(content, settings);
 
-                    result.Data = weatherData;
-                    result.Successful = true;
-                    _cacheService.SaveWeatherData(city, weatherData);
+                    if (weatherData != null)
+                    {
+                        _cacheService.SaveWeatherData(city, weatherData);
+                        result.Data = weatherData;
+                        result.Successful = true;
+                    }
                 }
                 else
                 {

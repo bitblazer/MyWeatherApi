@@ -2,10 +2,11 @@
 using JWT.Algorithms;
 using JWT.Serializers;
 using Microsoft.Extensions.Configuration;
+using MyWeatherApi.Services.Abstractions;
 
-namespace MyWeatherApi
+namespace MyWeatherApi.Services
 {
-    public class JWTGenerator
+    public class JWTGenerator : IJWTGenerator
     {
         private readonly IJwtAlgorithm _algorithm = new HMACSHA256Algorithm();
         private readonly IJsonSerializer _serializer = new JsonNetSerializer();

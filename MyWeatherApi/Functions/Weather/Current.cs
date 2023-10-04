@@ -13,9 +13,9 @@ namespace MyWeatherApi.Functions.Weather
         private readonly IConfiguration _configuration;
         private readonly ILogger _logger;
         private readonly IWeatherService _weatherService;
-        private readonly JWTValidator _jwtValidator;
+        private readonly IJWTValidator _jwtValidator;
 
-        public Current(IConfiguration configuration, ILoggerFactory loggerFactory, JWTValidator jwtValidator, IWeatherService weatherService)
+        public Current(IConfiguration configuration, ILoggerFactory loggerFactory, IJWTValidator jwtValidator, IWeatherService weatherService)
         {
             _logger = loggerFactory.CreateLogger<Current>();
             _configuration = configuration;

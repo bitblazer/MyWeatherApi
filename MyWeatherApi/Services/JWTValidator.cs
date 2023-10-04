@@ -2,10 +2,11 @@
 using JWT.Builder;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Configuration;
+using MyWeatherApi.Services.Abstractions;
 
-namespace MyWeatherApi
+namespace MyWeatherApi.Services
 {
-    public class JWTValidator
+    public class JWTValidator : IJWTValidator
     {
         private readonly IConfiguration _configuration;
 

@@ -12,9 +12,9 @@ namespace MyWeatherApi.Functions.Auth
     {
         private readonly ILogger _logger;
         private readonly IAuthService _authService;
-        private readonly JWTGenerator _jwtGenerator;
+        private readonly IJWTGenerator _jwtGenerator;
 
-        public UserAuthentication(ILoggerFactory loggerFactory, JWTGenerator jwtGenerator, IAuthService authService)
+        public UserAuthentication(ILoggerFactory loggerFactory, IJWTGenerator jwtGenerator, IAuthService authService)
         {
             _logger = loggerFactory.CreateLogger<UserAuthentication>();
             _jwtGenerator = jwtGenerator;

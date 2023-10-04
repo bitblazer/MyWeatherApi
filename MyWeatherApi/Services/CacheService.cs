@@ -25,8 +25,8 @@ namespace MyWeatherApi.Services
 
             if (exists)
             {
-                _cache[city].LastUpdate = DateTime.UtcNow;
                 _cache[city].WeatherData = weatherData;
+                _cache[city].LastUpdate = DateTime.UtcNow;
             }
             else
             {

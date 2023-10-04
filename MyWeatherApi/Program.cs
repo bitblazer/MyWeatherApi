@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MyWeatherApi;
 using MyWeatherApi.Services;
 using MyWeatherApi.Services.Abstractions;
 
@@ -17,8 +16,8 @@ var host = new HostBuilder()
             .AddSingleton<ICacheService, CacheService>()
             .AddScoped<IWeatherService, WeatherService>()
             .AddScoped<IAuthService, AuthService>()
-            .AddScoped<JWTGenerator>()
-            .AddTransient<JWTValidator>()
+            .AddScoped<IJWTGenerator, JWTGenerator>()
+            .AddTransient<IJWTValidator, JWTValidator>()
             .AddHttpClient();
     })
     .Build();
